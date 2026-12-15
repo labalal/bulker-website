@@ -96,6 +96,23 @@ domain is owned/assumed today.
 |------|----------------------------------|-------------|
 | _(pending — maintainer to supply)_ | | |
 
+## Release connection (single source of truth)
+
+One wiki for all binaries/install methods, always tracking the newest
+release — no per-release site edits:
+
+- `release.js` (vanilla JS, ~30 lines): fetches
+  `api.github.com/repos/labalal/Bulker/releases/latest`, fills
+  `[data-release=version|published|html_url]` and `[data-asset-key]`
+  download links by platform suffix (works when assets rename
+  `bulker-rs-*` → `bulker-*`).
+- `release.json` (committed snapshot): refreshed daily by
+  `.github/workflows/sync-release.yml` (`sync-release.py`, stdlib only,
+  GITHUB_TOKEN auth, manual `workflow_dispatch` too). Fallback when the
+  API is unreachable/rate-limited; static HTML values are the last resort.
+- Main-repo release workflow needs **no** cross-repo secrets or dispatch:
+  connection is pulled from the website side only.
+
 ## Build order
 
 1. ✅ Scaffold `docs/index.html` + `style.css` (this plan's structure)

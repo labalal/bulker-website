@@ -1,0 +1,38 @@
+{
+  "tag_name": "v1.0.0",
+  "name": "v1.0.0",
+  "published_at": "2026-12-14T17:34:53Z",
+  "html_url": "https://github.com/labalal/Bulker/releases/tag/v1.0.0",
+  "assets": [
+    {
+      "name": "bulker-rs-linux-x86_64",
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.0.0/bulker-rs-linux-x86_64",
+      "size": 4760080,
+      "digest": "sha256:433c4dff703d67f6461ae5759094785c18c0e3aec920f34daf2113e5c045e1a7"
+    },
+    {
+      "name": "bulker-rs-linux-x86_64.sha256",
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.0.0/bulker-rs-linux-x86_64.sha256",
+      "size": 89,
+      "digest": "sha256:54d0dcbd8882a71a96010bb7c12d16c2f957981209f52fad010cf8a6a6a12777"
+    },
+    {
+      "name": "bulker-rs-macos-arm64",
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.0.0/bulker-rs-macos-arm64",
+      "size": 3728224,
+      "digest": "sha256:583b7d11b8a1fc47e5e92c2a2b0d8ff18452771fb72c77ecbb092b3471c00bf6"
+    },
+    {
+      "name": "bulker-rs-macos-arm64.sha256",
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.0.0/bulker-rs-macos-arm64.sha256",
+      "size": 88,
+      "digest": "sha256:f88a84c1f05ad1ba1caff82f41fdd1831729460685327fd0e578cc01b4f1f441"
+    },
+    {
+      "name": "install.sh",
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.0.0/install.sh",
+      "size": 6129,
+      "digest": "sha256:f72a139d83b80d4884d5868c2956f1ae79d84b6370b9b8b3417eec1de7612aac"
+    }
+  ]
+}
