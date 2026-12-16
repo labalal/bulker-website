@@ -8,14 +8,46 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="layout" style="padding-bottom:0">
-    <h1>Bulker</h1>
-    <p>Terminal music downloader — Apple Music via gamdl (AAC/ALAC), YouTube via yt-dlp, adb push to your phone.</p>
-    <p>Latest release: <strong data-release="version">v1.0.0</strong><span data-release="published"></span> · <a data-release="html_url" href="https://github.com/labalal/Bulker/releases/tag/v1.0.0">Release notes</a></p>
+<header class="site-header">
+  <div class="header-inner">
+    <div>
+      <h1>Bulker</h1>
+      <p>Terminal music downloader — Apple Music via gamdl (AAC/ALAC), YouTube via yt-dlp, adb push to your phone.</p>
+    </div>
+    <nav class="header-links" aria-label="Project links">
+      <a href="https://github.com/labalal/Bulker">GitHub repo</a>
+      <a href="https://github.com/labalal/Bulker/releases">Releases</a>
+      <a href="https://github.com/labalal/aur-bulker">AUR mirror</a>
+      <a href="https://github.com/labalal/homebrew-bulker">Homebrew tap</a>
+    </nav>
   </div>
+  <p class="release-line">Latest release: <strong data-release="version">v1.0.0</strong><span data-release="published"></span> · <a data-release="html_url" href="https://github.com/labalal/Bulker/releases/tag/v1.0.0">Release notes</a></p>
 </header>
 <div class="layout">
+
+<aside class="sidebar" aria-label="Documentation navigation">
+  <b>Documentation</b>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#installation">Installation</a></li>
+    <li><a href="#directory-structure">Directory structure</a></li>
+    <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="#commands">Commands reference</a></li>
+    <li><a href="#configuration">Configuration</a></li>
+    <li><a href="#dj-sets-tagging">DJ sets &amp; tagging</a></li>
+    <li><a href="#warnings">Warnings</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+    <li><a href="#development">Development &amp; packaging</a></li>
+  </ul>
+  <b>Project</b>
+  <ul>
+    <li><a href="https://github.com/labalal/Bulker">Bulker on GitHub</a></li>
+    <li><a href="https://github.com/labalal/aur-bulker">AUR mirror</a></li>
+    <li><a href="https://github.com/labalal/homebrew-bulker">Homebrew tap</a></li>
+  </ul>
+</aside>
+
+<div class="content">
 
 <nav class="toc" aria-label="Table of contents">
   <b>Contents</b>
@@ -150,7 +182,7 @@ Subsonic (ClassiPod → Settings → Library Settings → Subsonic).</p>
 <ul>
   <li>Group key is the exact pair <strong>(Album, Album Artist)</strong> from tags — folder names don't matter</li>
   <li>Tracks sort by disc, then track number; albums sort by album name</li>
-  <li>Cover art is the **first embedded picture** in the tags — no embedded art means a placeholder</li>
+  <li>Cover art is the <strong>first embedded picture</strong> in the tags — no embedded art means a placeholder</li>
   <li>Missing/inconsistent Album Artist tags are the top cause of albums splitting apart (featured-artist tracks form phantom albums)</li>
 </ul>
 <h3>Tagging multi-artist albums</h3>
@@ -205,13 +237,16 @@ Packaging sources live in <code>packaging/</code> (AUR PKGBUILD + generated
 macOS Intel binaries yet — build from source on those platforms.</p>
 
 <footer>
-  Bulker documentation — source in the <a href="https://github.com/labalal/Bulker">Bulker repository</a>
-  (<code>docs/</code>). Also see the <a href="https://github.com/labalal/aur-bulker">AUR packaging mirror</a>
-  and the <a href="https://github.com/labalal/homebrew-bulker">Homebrew tap</a>.
+  Bulker documentation ·
+  <a href="https://github.com/labalal/Bulker">GitHub repo</a> ·
+  <a href="https://github.com/labalal/aur-bulker">AUR mirror</a> ·
+  <a href="https://github.com/labalal/homebrew-bulker">Homebrew tap</a><br>
+  Long-form guides live in the Bulker repo under <code>docs/</code>.
 </footer>
 
 </main>
-</div>
+</div><!-- /.content -->
+</div><!-- /.layout -->
 <script src="release.js" defer></script>
 </body>
 </html>

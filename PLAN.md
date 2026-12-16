@@ -1,6 +1,8 @@
 # Bulker Documentation Website — Plan
 
-Status: **scaffold built** (`index.html` + `style.css` at this repo root).
+Status: **live on GitHub Pages** (`index.html` + `style.css` at this repo root,
+ArchWiki-style sidebar layout, plain HTML/CSS, black/grey/white with one
+muted link blue).
 Content will be expanded after reviewing the inspiration sites provided by
 the maintainer. Publishing: GitHub Pages → <https://labalal.github.io/bulker-website/>
 (already linked from `bulker` help output). A custom domain (e.g.
