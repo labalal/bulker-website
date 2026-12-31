@@ -1,0 +1,4 @@
+node_modules/
+dist/
+tools/sync-release/target/
+.DS_Store

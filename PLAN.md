@@ -1,127 +1,100 @@
-# Bulker Documentation Website — Plan
+# Bulker Documentation Website — Plan (implemented)
 
-Status: **live on GitHub Pages** (`index.html` + `style.css` at this repo root,
-ArchWiki-style sidebar layout, plain HTML/CSS, black/grey/white with one
-muted link blue).
-Content will be expanded after reviewing the inspiration sites provided by
-the maintainer. Publishing: GitHub Pages → <https://labalal.github.io/bulker-website/>
-(already linked from `bulker` help output). A custom domain (e.g.
-`docs.<owned-domain>`) can be added later with a `CNAME` file — no custom
-domain is owned/assumed today.
+Status: **Svelte + Vite site on GitHub Pages**
+<https://labalal.github.io/bulker-website/> — `npm run build` → `dist/`,
+deployed by `.github/workflows/deploy-pages.yml` (Settings → Pages →
+Source: GitHub Actions). This replaces the former single-file
+`index.html`/`style.css`/`release.js` site and the Python
+`sync-release.py` (now a Rust tool in `tools/sync-release/`). There is
+no Python anywhere in this project, matching the Bulker repo itself.
 
-## Design rules (non-negotiable)
+## Design rules
 
-- **Plain HTML + CSS only.** No frameworks (no React/Angular/Vue), no build
-  step, no JavaScript required to read anything.
-- **ArchWiki-inspired look:** MediaWiki-style table of contents box,
-  heading underlines, small clean sans-serif text, light background,
-  links in one muted blue. Minimal colour — no gradients, no dark theme
-  toggle, no hero imagery.
-- Max content width ~980px, readable line length, print-friendly.
-- One stylesheet (`style.css`), semantic HTML5 (`header/nav/main/footer`),
-  anchored headings so every section is deep-linkable — `bulker` help and
-  error messages will link to anchors (e.g. `#troubleshooting`).
+- **Own minimalist look; ArchWiki et al. are inspiration only, not a
+  template to clone.** No MediaWiki TOC box, no underlined wiki headings,
+  no `#0645ad` wiki blue. Instead: slim sticky top bar (terminal `>_` mark,
+  "bulker docs", release pill), left nav with search, slim right
+  "On this page" rail, home-page hero with a terminal snippet, borderless
+  tables (row rules only), dark terminal code blocks, warm off-white +
+  ink + one deep-green accent (`#0f766e`). Restraint and readability are
+  the borrowed lesson. Styles: `src/app.css`.
+- **Svelte 5 + Vite, static output only.** Hash routing (`#/page/section`)
+  so GitHub Pages (project sub-path `/bulker-website/`) needs no rewrites.
+  Relative asset base (`base: './'` in `vite.config.js`).
+- **Content is data:** `src/lib/content.ts` — typed pages/sections/blocks
+  (paragraphs with `` `code` `` / `**bold**` inline markup, code fences,
+  lists, tables, notes/warnings). The shell (`src/App.svelte`) renders
+  every page the same way and auto-generates the "On this page" rail and prev/next nav.
+- Max content width ~860px article / 1180px layout, print-friendly
+  (top bar/nav/on-page rail/search hidden when printing).
 
-## Page structure (single page first, split only if it outgrows ~1500 lines)
+## Pages (12)
 
-1. **Overview** — what Bulker is, one-paragraph pitch, feature list,
-   screenshot/terminal example placeholders.
-2. **Installation** — matrix by OS × method:
-   - curl installer (`install.sh`, prebuilt + checksum + deps)
-   - Homebrew (`brew tap labalal/bulker && brew install bulker`)
-   - AUR via GitHub mirror (`makepkg -si` from `aur-bulker`) + note that
-     direct AUR publishing is pending registration reopening (HTTP 503)
-   - From source (`make install`, needs cargo)
-   - Alpine (`packaging/alpine/APKBUILD`)
-   - Verify with `bulker doctor`; update/uninstall notes per method.
-3. **Directory structure** — two levels:
-   - *Project tree:* `rust/src/` module map (main = CLI/TUI menu,
-     music = download/push/queue/tag/doctor, ytdlp, bridge, config, db,
-     organizer, queue_organizer, tag, tui, plugin, security, log, perf,
-     page_cache), `packaging/` (aur, homebrew, alpine), `docs/`,
-     `extensions/browser/`, `plugins_example/`
-   - *Runtime dirs:* `~/.local/bin/bulker`, `~/MusicDownloads/apple/<Artist>/<Album>/`,
-     `~/MusicDownloads/DJ Sets/`, `~/MusicDownloads/phone-import/`,
-     `~/.gamdl/config.yml`, `~/.cache/yt-x/` (mpv log), phone
-     `/storage/emulated/0/Music/`
-4. **How it works** — flow diagrams as text:
-   `URL → classify (Apple gamdl / YouTube yt-dlp) → download into
-   MusicDownloads (snapshot-diff) → optional --dj-set tag+playlist →
-   push prompt → adb to phone Music → ClassiPod local scan or
-   Navidrome/Subsonic streaming`. Plus: persistent queue (jsonl,
-   resume-safe), browser bridge (cookies/Apple token), doctor checks.
-5. **Commands reference** — every subcommand and flag, generated from
-   actual `--help`/usage strings: `music`, `queue`, `push`, `tag`
-   (`--dry-run/--strip/--from-phone/--push-back`), `check`, `songs`,
-   `bridge`, `doctor`, `queue-from-file`, `archive-tui`, `plugin-tui`.
-6. **Configuration** — env vars, gamdl config (cookies/token, wrapper-v2
-   for ALAC, codec priority), yt-dlp cookies, Bulker config resolution.
-7. **DJ sets, tagging & Cover Flow** — why DJ mixes are one file,
-   `--dj-set` behaviour (preset codec, no organization, tagging pass,
-   `.m3u` output), ClassiPod grouping rules (Album + Album Artist,
-   embedded-art only, track/disc sorting), multi-artist tagging
-   conventions, `bulker tag` ranking system (0–100 scores explained).
-8. **Warnings & requirements** — read before installing:
-   - Apple Music: active subscription + browser cookies required;
-     cookies expire; ALAC needs wrapper-v2 running
-   - YouTube: shared VPN/WARP egress IPs get bot-checked
-     (“Sign in to confirm you're not a bot”) — use cookies or direct IP
-   - `gamdl`/yt-dlp handle DRM-licensed streams under your own account;
-     use only within your subscription terms
-   - adb: USB debugging + device authorization on the phone
-   - Software provided as-is, no warranty; back up your library before
-     bulk retagging (`tag` writes in place; dry-run first)
-9. **Troubleshooting** — doctor WARN meanings, bot-check fixes,
-   `DrmLicenseError` on ALAC, binary “not found” (PATH, `bulker` vs
-   legacy `bulker-rs`), policy/tagging surprises (Cover Flow splits).
-10. **Development & packaging** — cargo build/test, `mise install`,
-    release assets matrix + known gaps (Linux ARM64 asset missing in
-    v1.0.0, no macOS Intel binary, `.deb` metadata present but no deb
-    asset yet), AUR publish checklist for when registration reopens.
-11. **Links** — GitHub repo, `aur-bulker` (AUR mirror), `homebrew-bulker`
-    tap, upstream tools (gamdl, yt-dlp, ClassiPod, Navidrome).
+Getting started: Welcome/Overview (engines, beginner path, the 3 repos,
+quality rule) · Installation (all methods incl. AUR mirror, Nix, Windows)
+· Build from source (Linux/Windows/macOS, Makefile/mise/Nix) · First run,
+setup & the menu (every menu item + setup question, function-level).
+Using Bulker: Commands & arguments (every flag, from the real parsers) ·
+Configuration & directories (paths, `--dir`/`download_dir`/env vars, all
+config keys) · Credentials, cookies & keyring (Bulker stores no secrets;
+browser cookies, gamdl/wrapper auth, SSH keys for AUR/GitHub) · How it
+works & code map (pipeline, per-file functions, state/security) · Apple
+Music, wrapper-v2 & phone push · Audio quality.
+Project: Branches & feature status (branch inventory, present-vs-removed
+features) · Packaging & the AUR (both PKGBUILD copies, publish steps,
+`-flto` workaround) · Development guide (incl. developing this wiki) ·
+Troubleshooting & FAQ.
 
-## Binary rename record: `bulker-rs` → `bulker` (done 2026-12-15)
-
-- Cargo package/bin renamed; all help/usage/docs/packaging now say `bulker`
-- **Legacy exception:** GitHub release assets up to v1.0.0 keep the old
-  filename (`bulker-rs-linux-x86_64`, `bulker-rs-macos-arm64`) because
-  those releases are immutable. `install.sh` picks the prefix by version
-  (`v1.0.0|v0.*` → `bulker-rs-`, later → `bulker-`); the Homebrew formula
-  URLs pin the old asset names for v1.0.0. Next release renames assets to
-  `bulker-<platform>` everywhere (workflow already updated).
-- `bulker --help`/invalid-command output links the docs URL above.
-
-## Inspiration sites (to be filled in by maintainer)
-
-| Site | Borrow (layout/nav/typography) | Do NOT copy |
-|------|----------------------------------|-------------|
-| _(pending — maintainer to supply)_ | | |
+Content source of truth: Bulker `dev` (v1.3.0-alpha, binary
+`bulker-rs`) — `rust/src/*.rs` parsers plus `docs/USER_GUIDE.md`,
+`ARCHITECTURE.md`, `AUDIO_QUALITY.md`, `RELEASING.md`. Note the legacy
+≤v1.0.0 commands (`tag`, `--dj-set`, `bridge`, `songs`, `check`,
+`queue-from-file`, `archive-tui`, `plugin-tui`) are **removed** in the
+redesign; the wiki documents the current CLI and flags the removals.
 
 ## Release connection (single source of truth)
 
 One wiki for all binaries/install methods, always tracking the newest
-release — no per-release site edits:
+release — no per-release website edits:
 
-- `release.js` (vanilla JS, ~30 lines): fetches
-  `api.github.com/repos/labalal/Bulker/releases/latest`, fills
-  `[data-release=version|published|html_url]` and `[data-asset-key]`
-  download links by platform suffix (works when assets rename
-  `bulker-rs-*` → `bulker-*`).
-- `release.json` (committed snapshot): refreshed daily by
-  `.github/workflows/sync-release.yml` (`sync-release.py`, stdlib only,
-  GITHUB_TOKEN auth, manual `workflow_dispatch` too). Fallback when the
-  API is unreachable/rate-limited; static HTML values are the last resort.
+- Browser: live `api.github.com/repos/labalal/Bulker/releases/latest`
+  fills the header version/date/notes link and per-platform download
+  links affected by asset names (`data-asset-key` → suffix match).
+- `public/release.json` (committed snapshot): refreshed daily by
+  `.github/workflows/sync-release.yml`, which runs the **Rust** tool
+  `tools/sync-release` (same env contract as the old Python script:
+  `GITHUB_TOKEN`, `RELEASE_API_URL`, `RELEASE_JSON_PATH`, `GITHUB_OUTPUT`;
+  on API failure it keeps the last good snapshot and exits 0). Fallback
+  when the API is unreachable/rate-limited; static HTML values last resort.
 - Main-repo release workflow needs **no** cross-repo secrets or dispatch:
-  connection is pulled from the website side only.
+  the connection is pulled from the website side only.
+- The deploy workflow also runs the Rust sync before `npm run build`, so
+  a fresh release appears in the snapshot even between daily runs
+  (ephemeral workspace copy only; the committed snapshot is updated by
+  the daily workflow).
 
-## Build order
+## Deploy & versioning
 
-1. ✅ Scaffold `docs/index.html` + `style.css` (this plan's structure)
-2. Review inspiration sites → adjust style/layout only, keep no-framework rule
-3. Fill each section from `README.md`, `docs/USER_GUIDE.md`,
-   `docs/SYSTEM_DESIGN.md`, `docs/FEATURES.md`, `docs/APPLE_ALAC.md`
-4. Add terminal screenshots/examples; enable GitHub Pages
-   (repo Settings → Pages → Deploy from branch → `/docs`)
-5. Split into sub-pages only if the single page becomes unwieldy;
-   keep URLs/anchors stable for `bulker` help deep links
+- **Deploy:** one-time Settings → Pages → Source: GitHub Actions; after
+  that, every push to `main` runs `deploy-pages.yml` (Rust sync → Vite
+  build → Pages). Local: `npm run dev` / `npm run build && npm run preview`.
+- **Versions:** `src/lib/versions.ts` is the registry (`DOCS_VERSION` +
+  `VERSIONS`, newest first). The Changelog page renders one anchored
+  section per version (v0.1.0-alpha pre-alpha → v1.0.0 → v1.2.0 betas →
+  v1.3.0-alpha in development). Cut a wiki version per Bulker release: sync
+  updates `release.json` automatically, maintainer updates content +
+  registry, commits, tags `wiki-vX.Y.Z`, pushes `main` + tag. Tags (not
+  branches) are the frozen snapshots; optional `wiki/vX.Y` branch only
+  for backport fixes to an old version. Full procedure: wiki Development
+  §5.
+
+## Known follow-ups
+
+- `aur-bulker` PKGBUILD and `Bulker/packaging/aur` are both at
+  1.3.0alpha (`SKIP` checksum, tag v1.3.0-alpha): bump together with `updpkgsums` +
+  `.SRCINFO` regeneration at release (documented on the wiki's
+  Packaging page).
+- AUR first publish still needs an AUR account + SSH key (registration
+  was paused, HTTP 503); the GitHub-mirror `makepkg -si` path works today.
+- A custom domain (e.g. `docs.<owned-domain>`) can be added later with a
+  `CNAME` file — none is owned/assumed today.

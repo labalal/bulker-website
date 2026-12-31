@@ -1,7 +1,8 @@
 name: Sync latest Bulker release
 
-# The website's only connection to releases: refresh release.json when
-# labalal/Bulker publishes a newer release. Runs daily + on demand.
+# The website's only connection to releases: refresh public/release.json
+# when labalal/Bulker publishes a newer release. Runs daily + on demand.
+# Rust tool (tools/sync-release) — replaces the former sync-release.py.
 on:
   schedule:
     - cron: "17 6 * * *"
@@ -15,15 +16,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - id: sync
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 sync-release.py
+          RELEASE_JSON_PATH: public/release.json
+        run: cargo run --quiet --manifest-path tools/sync-release/Cargo.toml
       - name: Commit release.json if it changed
         if: steps.sync.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add release.json
+          git add public/release.json
           git commit -m "chore: sync latest Bulker release ${{ steps.sync.outputs.tag_name }}"
           git push
