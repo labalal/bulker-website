@@ -296,13 +296,13 @@ export const PAGES: Page[] = [
           table(
             ['Menu item', 'What happens in the TUI', 'Code path'],
             [
-              ['Download music', 'URLs on the left; Apple Music, YouTube Music and Phone (adb) cards on the right. `Tab` moves focus, `←/→` changes format or toggles auto push, `Enter` edits the phone folder, `p` pushes now, `Ctrl+S` starts.', '`app.rs` → `engine::download_all()` → optional `push::push_files()`'],
-              ['Queue', 'Queue list with `a` add URL, `d` remove, `c` clear, `r` run. Failed items stay queued for retry.', '`queue::run()` — `queue.txt` next to config'],
+              ['Download music', 'URLs on the left; Apple Music, YouTube Music and Phone (adb) cards on the right. `Tab` moves focus, `←/→` changes format or toggles auto push, `Enter` edits the phone folder, `p` pushes now, `r` toggles Re-download/duplicates, `Ctrl+S` starts.', '`app.rs` → `engine::download_all()` → optional `push::push_files()`'],
+              ['Queue', 'Queue list shows a song label for each URL. `a` add URL (confirms "Pasted — resolving and showing song in queue"), `d` remove, `c` clear, `r` run. Failed items stay queued.', '`queue::run()` — `queue.txt` next to config'],
               ['Convert', 'Type a file or folder; converts lossless ALAC/M4A inside to FLAC and keeps originals.', '`audio::run_convert()`'],
               ['Wrapper-v2', 'Endpoint, Apple session state and actions: `s` start, `x` stop, `l` logs, `r` refresh, `a` Apple login.', '`wrapper::run()` / `app.rs`'],
               ['Login', '`1` YouTube cookies (browser or `cookies.txt`) and `2` Apple Music login through wrapper-v2 (Apple ID, password, 6-digit 2FA code).', '`login.rs` + `wrapper.rs`'],
               ['Providers & accounts', 'Connection checks, login shortcuts, 2FA code entry, Docker wrapper start/stop/restart/logs and folder write check.', '`app.rs` provider screen'],
-              ['Settings', 'Apple / YouTube / General tabs (`a` / `y` / `g`). General includes download dir, theme, aria2c, adb device, phone music dir and Push to phone (`auto_push`). Saves to `config.toml` immediately.', '`setup::set_config()` + `Config::save()`'],
+              ['Settings', 'Apple / YouTube / General tabs (`a` / `y` / `g`). General includes download dir, theme, aria2c, adb device, phone music dir, Push to phone (`auto_push`) and Re-download (`allow_duplicates`). Saves to `config.toml` immediately.', '`setup::set_config()` + `Config::save()`'],
               ['Doctor', 'Checks tools, config and auth (optional online test with `--online`).', '`setup::run_doctor()`'],
               ['Setup', 'Reopens the Settings screen in first-run setup mode (General tab). Saved on Esc/q.', '`app.rs` onboarding'],
               ['Theme', 'Cycles the TUI palette: auto → apple → youtube → auto, saved in config.', '`tui::theme_from_config()`'],
@@ -411,7 +411,7 @@ export const PAGES: Page[] = [
               ['`--aria2c` / `--no-aria2c`', 'config', 'Use aria2c backend when installed'],
             ],
           ),
-          p('Queue semantics: one URL per line in `queue.txt` (next to `config.toml`). `run` takes the first item, downloads it, and removes it with an atomic temp-file+rename **only after success**. On failure it pauses and retries; if attempts run out, the item stays at the front and Bulker exits 1 — re-run `queue run` after fixing the network/auth. yt-dlp `--continue` lets partial files resume. Lines starting with `#` are comments.'),
+          p('Queue semantics: one URL per line in `queue.txt` (next to `config.toml`). `run` takes the first item, downloads it, and removes it with an atomic temp-file+rename **only after success**. On failure it pauses and retries; if attempts run out, the item stays at the front and Bulker exits 1 — re-run `queue run` after fixing the network/auth. yt-dlp `--continue` lets partial files resume. Lines starting with `#` are comments. Duplicate URLs are skipped by default. In the TUI, press `r` on the Download screen to enable Re-download / duplicates (`allow_duplicates`); then gamdl uses `--overwrite`, yt-dlp uses `--force-overwrites`, and duplicate queue URLs are allowed. The CLI flag is `--allow-duplicates` on `music`.'),
         ],
       },
       {
@@ -519,9 +519,10 @@ export const PAGES: Page[] = [
               ['`adb_device`', 'auto', 'Android serial for `push`'],
               ['`phone_music_dir`', '`/storage/emulated/0/Music`', 'Custom music folder on the phone'],
               ['`auto_push`', '`false`', 'Push new downloads to the phone after a download finishes (TUI Download screen)'],
+              ['`allow_duplicates`', '`false`', 'Re-download / overwrite existing files and allow duplicate queue URLs (`r` on Download)'],
             ],
           ),
-          note('Booleans & validation', '`apple_to_flac`, `auto_push` and `use_aria2c` accept `1`, `true`, `yes`, `on` (anything else = false). `aria2c_connections` is clamped to 1–32. Unknown keys/values are rejected with exit 2 and nothing is saved. Empty `browser`/`youtube_cookies_file`/`ytdlp_plugin_dir`/`wrapper_dir`/`adb_device` clears the setting.'),
+          note('Booleans & validation', '`apple_to_flac`, `auto_push`, `allow_duplicates` and `use_aria2c` accept `1`, `true`, `yes`, `on` (anything else = false). `aria2c_connections` is clamped to 1–32. Unknown keys/values are rejected with exit 2 and nothing is saved. Empty `browser`/`youtube_cookies_file`/`ytdlp_plugin_dir`/`wrapper_dir`/`adb_device` clears the setting.'),
         ],
       },
       {
