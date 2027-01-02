@@ -110,6 +110,7 @@
   </a>
   <nav class="top-links" aria-label="Project links">
     <a href="https://github.com/labalal/Bulker">GitHub</a>
+    <a href="https://github.com/labalal/Classipod-ALAC">ClassiPod ALAC</a>
     <a href="https://github.com/labalal/aur-bulker">AUR</a>
     <a href="https://github.com/labalal/homebrew-bulker">Homebrew</a>
     <span class="release-pill" title="Latest Bulker release">
