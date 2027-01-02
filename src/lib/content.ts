@@ -34,7 +34,7 @@ const note = (title: string, text: string): Block => ({ t: 'note', title, text }
 const warn = (title: string, text: string): Block => ({ t: 'warn', title, text });
 const table = (head: string[], rows: string[][]): Block => ({ t: 'table', head, rows });
 
-export const GROUPS = ['Getting started', 'Using Bulker', 'ClassiPod', 'Project'] as const;
+export const GROUPS = ['Getting started', 'Using Bulker', 'Project'] as const;
 
 export const PAGES: Page[] = [
   // ---------------------------------------------------------------- HOME
@@ -90,7 +90,7 @@ export const PAGES: Page[] = [
               ['**labalal/Bulker**', 'The program itself: Rust CLI (`rust/`), installers, packaging sources, long-form docs in `docs/`', 'Code, releases, CI (GitHub + Codeberg mirror)'],
               ['**labalal/aur-bulker**', 'Standalone AUR packaging repo: `PKGBUILD` + `.SRCINFO` only. Canonical GitHub mirror; publish target is `aur.archlinux.org/bulker`', 'Arch Linux users install from here (`yay/paru -S bulker` once published, or `makepkg -si` today)'],
               ['**labalal/bulker-website**', 'This wiki. Svelte + Vite static site, GitHub Pages, Rust release-sync tool', 'https://labalal.github.io/bulker-website/ — you are here'],
-              ['**labalal/Classipod-ALAC**', 'Fork of ClassiPod (iPod-Classic-style Flutter player) adding Android ALAC `.m4a` playback via media_kit — so Bulker\'s Apple Lossless downloads play on Android', 'Play Bulker-pushed music on your phone. See the ClassiPod pages →'],
+              ['**labalal/Classipod-ALAC**', 'Fork of ClassiPod (iPod-Classic-style Flutter player) adding Android ALAC `.m4a` playback via media_kit — so Bulker\'s Apple Lossless downloads play on Android', 'Play Bulker-pushed music on your phone (fork release on GitHub; this site stays Bulker-only)'],
             ],
           ),
           p('The main repo also keeps **copies** of the packaging files under `packaging/` (`aur/`, `homebrew/`, `alpine/`). The AUR copy inside Bulker and the `aur-bulker` repo must be bumped together at release time — see Packaging & the AUR for the checklist and a known version mismatch between the two copies.'),
@@ -725,15 +725,18 @@ export const PAGES: Page[] = [
       },
       {
         id: 'classipod-alac',
-        title: '4. ClassiPod and ALAC on Android',
+        title: '4. Playing Bulker music in ClassiPod ALAC (Android fork)',
         blocks: [
-          p('Android Media3/ExoPlayer has no built-in ALAC decoder, so ALAC `.m4a` files import but fail to play in players that rely on Media3. ClassiPod source files use `just_audio` → Media3 by default. The Android-only workaround enables `just_audio_media_kit` with `media_kit_libs_android_audio` (libmpv/FFmpeg) so ALAC decodes on Android; desktop keeps its existing backends.'),
+          p('Upstream ClassiPod on Android cannot play ALAC: Media3 has no ALAC decoder, so ALAC `.m4a` files index but fail. Our fork **labalal/Classipod-ALAC** (branch `alac`, based on upstream 2.2.0) enables `just_audio_media_kit` + `media_kit_libs_android_audio` on Android only, so libmpv/FFmpeg decodes ALAC; Windows/Linux already used media_kit upstream, iOS/macOS keep native. This site is the **Bulker wiki only** (GitHub Pages) — ClassiPod itself lives upstream at `adeeteya/Classipod` with its own docs, and the fork adds only ALAC/audio support, so there is deliberately no separate ClassiPod wiki here.'),
+          code('# get the fork preview (GitHub Release, debug-signed preview APK):\n#   https://github.com/labalal/Classipod-ALAC/releases/tag/alac-v2.3.1-preview.1\n# install it next to upstream ClassiPod (package com.labalal.classipodalac),\n# then push Bulker music and play it in ClassiPod ALAC:\nbulker-rs music "https://music.apple.com/…" --apple-codec alac-hires\nbulker-rs push\n\n# fallback for any player/browser without ALAC: lossless FLAC\nbulker-rs music URL --apple-codec alac --to-flac\nbulker-rs convert --replace ~/MusicDownloads/apple/Album'),
+          h3('Artwork & metadata: how ClassiPod points at them'),
           list(
-            '**Bulker workaround for any player:** download with `--to-flac` or run `bulker-rs convert --replace file.m4a`. ALAC → FLAC is lossless, never upscaling.',
-            '**ClassiPod fork:** Android enables media_kit at startup; iOS, web and desktops are unchanged. See issue #125 for the ALAC playback gap.',
-            '**Testing limit:** `flutter analyze` passes for the fork; APK build/device playback needs Flutter + Android SDK 37 + NDK 28.2 and a phone.',
+            '**Source of truth is the file itself:** ClassiPod reads tags + embedded cover art with TagLib (one pass, all native platforms) — so Bulker/gamdl downloads, which embed tags and art, show correct Cover Flow art with nothing extra to configure. pointing it at a *separate* metadata file is not a thing; embedded-first is the design.',
+            '**Where thumbnails come from:** extracted covers are cached in the app documents folder (`…/ClassiPod/artwork-v1/<sha256-of-image-bytes>`, content-addressed, extensionless) and referenced as each song\'s thumbnail. You point ClassiPod at the *music folder* (local library scan / Bulker push target); it derives the rest.',
+            '**New in fork preview 2.3.1 — sidecar fallback:** if a song has no embedded cover, a `cover`/`folder`/`front`/`album` image (`.jpg`/`.jpeg`/`.png`/`.webp`, any case, ≤10 MB) placed **next to the audio file** is used and cached the same way. Reindex (Library Settings) after adding sidecars.',
+            '**Missing art?** Library Settings → Missing Tracks lists artwork failures with the file path — fix the tags (retag/re-embed or add sidecar art), then reindex.',
           ),
-          code('# convert existing ALAC files for any Android player\nbulker-rs convert --replace ~/MusicDownloads/apple/Album\n\n# or download straight to FLAC\nbulker-rs music "https://music.apple.com/…" --apple-codec alac --to-flac'),
+          warn('Preview status', 'The 2.3.1 preview APK above is debug-signed (no release keystore configured yet) and Android-arm64. iOS/macOS ALAC uses the native decoder (not device-verified for the fork); web ALAC is browser-dependent — use `--to-flac` there.'),
         ],
       },
     ],
@@ -1004,116 +1007,6 @@ export const PAGES: Page[] = [
           code('# cut a new wiki version (when Bulker releases vX.Y.Z):\n# 1) sync already happened: check the pill / public/release.json shows vX.Y.Z\n# 2) update src/lib/content.ts (CLI changes) + add entry to src/lib/versions.ts,\n#    bump DOCS_VERSION to vX.Y.Z, move old entry status released->previous\nnpm run build && npm run dev   # verify pages + #/changelog rendering\n# 3) ship it\ngit add -A && git commit -m "wiki: document Bulker vX.Y.Z"\ngit tag wiki-vX.Y.Z && git push origin main wiki-vX.Y.Z\n# → Pages redeploys from main; tag freezes this exact wiki state forever'),
           note('Why tags, not a branch per version', 'A branch per version would need CI that assembles `/`, `/v1.0/`, `/v1.3/`… into one Pages artifact — fragile and easy to break the live site. Tags give the same history (`git show wiki-v1.0.0:src/lib/content.ts`) with zero deploy risk, and the registry keeps every version\'s changelog visible on the one live site. If a full old-version site is ever needed again, build from its tag (`npm ci && npm run build`) and deploy that `dist/` anywhere.'),
           warn('Don\'t fake releases', 'v1.3.0-alpha is documented as *alpha* (untagged on `dev`) until Bulker actually tags it — the registry says so explicitly. Never mark a version “released” in `versions.ts` before its Bulker tag exists.'),
-        ],
-      },
-    ],
-  },
-
-  // ----------------------------------------------------------------- CLASSIPOD
-  {
-    id: 'classipod',
-    title: 'ClassiPod ALAC — overview & install',
-    group: 'ClassiPod',
-    intro:
-      'ClassiPod is an iPod-Classic-style player (click-wheel UI, Cover Flow) for local music and Subsonic/Navidrome streaming, written in Flutter. **ClassiPod ALAC** is our fork — labalal/Classipod-ALAC, branch `alac` — which adds Android Apple Lossless playback so the files Bulker downloads from Apple Music actually play on an Android phone.',
-    sections: [
-      {
-        id: 'why-fork',
-        title: '1. Why a fork exists (the ALAC gap)',
-        blocks: [
-          p('Apple Music lossless downloads are **ALAC in `.m4a`** — the same container as AAC, a different codec inside. Android\'s Media3/ExoPlayer has **no ALAC decoder**, so upstream ClassiPod on Android indexes Bulker\'s ALAC files (`.m4a` is a supported extension) but cannot play them. The fix in this fork: route Android audio through **media_kit (libmpv/FFmpeg)**, which decodes ALAC, via `just_audio_media_kit` + `media_kit_libs_android_audio`.'),
-          table(
-            ['', 'Upstream ClassiPod (`adeeteya/Classipod`)', 'This fork (`labalal/Classipod-ALAC`, branch `alac`)'],
-            [
-              ['Android ALAC `.m4a`', '❌ Media3 cannot decode ALAC', '✅ media_kit/libmpv backend'],
-              ['Android app name / package', 'Classipod · `com.adeeteya.classipod`', '**ClassiPod ALAC** · `com.labalal.classipodalac` — installs side-by-side with upstream'],
-              ['Windows / Linux', 'media_kit already upstream (ALAC plays)', 'Same upstream backends'],
-              ['iOS / macOS', 'Native AVFoundation (ALAC-capable)', 'Unchanged; not re-verified on a device for this fork'],
-              ['Web', 'Browser-decoded audio', 'Browser-dependent — see ALAC page'],
-              ['Base version', '2.2.0 (Flutter 3.50.3 / Dart 3.14.3)', '2.2.0 base + ALAC commits; preview releases bump from there'],
-            ],
-          ),
-          note('Two apps can coexist', 'Different package names mean you can keep upstream ClassiPod and ClassiPod ALAC installed at once and compare them directly. Music folders, Bulker pushes and Subsonic/Navidrome servers work the same in both.'),
-        ],
-      },
-      {
-        id: 'bulker-flow',
-        title: '2. The Bulker → ClassiPod flow',
-        blocks: [
-          code('# on your computer: download lossless, push to the phone\nbulker-rs music "https://music.apple.com/…" --apple-codec alac-hires\nbulker-rs push --dry-run\nbulker-rs push\n\n# on the phone (ClassiPod ALAC):\n#   local library scans /storage/emulated/0/Music\n#   ALAC .m4a now plays via media_kit — no conversion needed'),
-          list(
-            '**No conversion needed on Android:** with this fork, Bulker\'s `--to-flac` pass is optional. Use it for other players/browsers that lack ALAC (or when sharing files), not for ClassiPod ALAC on Android.',
-            '**AAC/YouTube downloads** play everywhere as before — the media_kit backend decodes MP3/AAC/FLAC/Opus too, so nothing regresses for non-ALAC files.',
-            '**Metadata/Cover Flow:** ClassiPod reads tags + embedded art with TagLib on all native platforms (ALAC files included — same MP4 metadata as AAC). Bulker\'s gamdl downloads carry tags/art, so albums group correctly.',
-            '**Playlists/streaming:** ClassiPod also streams from Subsonic/Navidrome (Library Settings) — a pushed `.m3u`-style library and a server library can be combined/previewed in the app.',
-          ),
-        ],
-      },
-      {
-        id: 'install-build',
-        title: '3. Install & build',
-        blocks: [
-          code('# install a preview APK: download Classipod-ALAC-*.apk from the\n# fork\'s releases (labalal/Classipod-ALAC), allow install from\n# this source, open it. It sits next to upstream ClassiPod.\n\n# build it yourself (Flutter 3.50.3 / Dart 3.14.3 via mise):\ngit clone https://github.com/labalal/Classipod-ALAC.git && cd Classipod-ALAC\ngit checkout alac\nmise x flutter@3.50.3 -- flutter pub get\nmise x flutter@3.50.3 -- flutter analyze\nmise x flutter@3.50.3 -- flutter test --no-pub\nmise x flutter@3.50.3 -- flutter build apk --debug   # or --release / appbundle (Fastlane)'),
-          p('Release builds upstream go through Fastlane (`bundle exec fastlane build_flutter_app type:apk`). Debug APKs from a local build land in `build/app/outputs/flutter-apk/`. The fork\'s preview APK naming is `Classipod-ALAC-<version>-<abi>.apk`.'),
-          warn('Platform verification', 'Android is the fork\'s target and the verified path for ALAC. iOS/macOS ALAC relies on Apple\'s native decoder (no fork change, not device-verified here); web playback of ALAC depends on the browser (see next page).'),
-        ],
-      },
-    ],
-  },
-  {
-    id: 'classipod-alac',
-    title: 'ClassiPod ALAC support & missing features',
-    group: 'ClassiPod',
-    intro:
-      'What actually plays where, how the Android backend works, and the audited list of what was missing in the Flutter build — with what the preview release adds.',
-    sections: [
-      {
-        id: 'how-android-works',
-        title: '1. How Android ALAC works in the fork',
-        blocks: [
-          p('At startup (`app_startup_controller.dart`) the fork calls `JustAudioMediaKit.ensureInitialized(android: true, …)` on Android (Windows/Linux already used media_kit upstream). just_audio then routes its `AudioPlayer` to **libmpv via media_kit_libs_android_audio (FFmpeg)**, which decodes ALAC (and everything else). The selection logic now lives in a pure, unit-tested function (`mediaKitBackendFor` in `lib/core/services/playback/media_kit_backend.dart`) instead of inline `Platform.*` checks in the startup provider.'),
-          table(
-            ['Format (Bulker output)', 'Android (fork)', 'Windows/Linux', 'iOS/macOS', 'Web'],
-            [
-              ['ALAC `.m4a` (Apple lossless)', '✅ media_kit', '✅ media_kit (upstream)', '✅ native AVFoundation*', '⚠️ browser-dependent*'],
-              ['AAC `.m4a` (Apple AAC tier)', '✅ media_kit', '✅ media_kit', '✅ native', '✅ most browsers'],
-              ['FLAC (`convert --replace` / `--to-flac`)', '✅', '✅', '✅', '✅ major browsers'],
-              ['Opus / MP3 / WAV / Ogg', '✅', '✅', '⚠️ Opus/Ogg platform-dependent', '⚠️ browser-dependent'],
-            ],
-          ),
-          p('* iOS/macOS use Apple\'s system decoder, which supports ALAC — no fork code involved and not device-verified in this audit. Web uses the browser\'s decoder: Safari (AVFoundation) can play ALAC; Chrome/Firefox generally cannot. On web, use Bulker\'s `--to-flac` output instead. Format *indexing* (`.m4a` extension) works everywhere; the difference is only the decoder.'),
-        ],
-      },
-      {
-        id: 'missing-features',
-        title: '2. Missing-features audit (what was actually missing)',
-        blocks: [
-          p('Audited against the fork\'s `alac` branch (2.2.0 base + the two ALAC commits), upstream `just_audio_media_kit` 2.1.0 caveats, and a clean `flutter analyze` / test baseline. “Fixed in preview” items landed on `feat/classipod-alac-preview` and were merged to `alac` for the preview tag.'),
-          table(
-            ['Gap found', 'Severity', 'Status'],
-            [
-              ['No test for ALAC backend selection — logic was inline `Platform.*` in the startup provider, untestable; AGENTS.md requires coverage when playback changes', 'Medium', '**Fixed in preview:** extracted `mediaKitBackendFor(...)` + unit tests (Android/Windows/Linux on, iOS/macOS/web off)'],
-              ['Fork version identical to upstream (pubspec `2.2.0+27`) — preview builds indistinguishable, no preview tag existed', 'Medium', '**Fixed in preview:** bumped to `2.3.0+28`, CHANGELOG section, tag `alac-v2.3.0-preview.1`'],
-              ['Web ALAC: Chrome/Firefox cannot decode ALAC in browser; `.m4a` still indexes, playback fails', 'Low (documented)', 'Known limitation — use `--to-flac` for web. Matches README format matrix (ALAC row excludes web except browser-dependent note)'],
-              ['Plugin caveat: media_kit ignores just_audio `shuffleOrder`', 'Not a gap here', '✅ Audited N/A — ClassiPod shuffles in Dart (`logical_queue.dart`, Songs/Albums modes); it never calls player-level `setShuffleMode`. This is the plugin\'s recommended workaround'],
-              ['Plugin caveat: multiple AudioPlayer instances untested upstream — Android click-sound player now also goes through media_kit', 'Low / watch', 'Precedent: Windows/Linux already run the click player on media_kit upstream. Needs a quick on-device click-wheel check; no code change'],
-              ['iOS/macOS ALAC claim rests on native AVFoundation, not device-verified for this fork', 'Low / watch', 'Documented as such; verify on a real iPhone/Mac before claiming it'],
-              ['No ALAC audio fixture in `test/test_files/` (only AAC `.m4a`, FLAC, MP3, Ogg, Opus, WAV)', 'Low', 'Backend-selection unit tests added without new binaries (per AGENTS.md fixture guidance); a real-device ALAC playback smoke test is the remaining manual check'],
-            ],
-          ),
-          code('# verify the preview build yourself:\nmise x flutter@3.50.3 -- flutter analyze        # → No issues found\nmise x flutter@3.50.3 -- flutter test --no-pub  # → all suites pass\nmise x flutter@3.50.3 -- flutter build apk --debug\n# then on Android: push an ALAC album with Bulker and play it\n# in ClassiPod ALAC (ideally side-by-side with upstream, which\n# will index it but fail to play the ALAC tracks)'),
-        ],
-      },
-      {
-        id: 'contributing-fork',
-        title: '3. Contributing to the fork (branches & preview tags)',
-        blocks: [
-          code('# workflow used for the preview:\ngit checkout alac && git pull\ngit checkout -b feat/classipod-alac-preview\n# … change + flutter analyze + flutter test --no-pub …\ngit checkout alac && git merge --no-ff feat/classipod-alac-preview\n# bump pubspec version + CHANGELOG, then tag the preview:\ngit tag alac-v2.3.0-preview.1\ngit push origin alac alac-v2.3.0-preview.1   # when ready to publish'),
-          list(
-            '**Branches:** `alac` is the fork\'s mainline (upstream\'s default is `master`); work lands via short-lived `feat/*` branches, mirroring upstream\'s emoji-prefixed commits (see the fork\'s AGENTS.md). `feat/android-alac-media-kit` was the original ALAC branch and is already contained in `alac`.',
-            '**Preview tags:** `alac-vX.Y.Z-preview.N` — distinct from upstream\'s plain `X.Y.Z` tags so a fetched fork never collides with upstream releases. Promote a preview to a stable fork tag (`alac-vX.Y.Z`) once on-device ALAC playback is verified.',
-            '**Upstream sync:** merge/rebase `origin/master` (adeeteya/Classipod) into `alac` regularly — the fork should stay a thin ALAC layer (backend selection + Android branding/deps), not a divergent codebase.',
-          ),
         ],
       },
     ],
