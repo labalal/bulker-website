@@ -2,7 +2,7 @@
 //! labalal/Bulker release. Rust replacement for the former
 //! `sync-release.py` (same env contract, same output shape):
 //!
-//! - env `RELEASE_API_URL`   GitHub API URL (default: releases/latest)
+//! - env `RELEASE_API_URL`   GitHub API URL (default: releases?per_page=10)
 //! - env `RELEASE_JSON_PATH` output path
 //!   (default: `../../public/release.json` relative to this crate)
 //! - env `GITHUB_TOKEN`      optional, raises API rate limits
@@ -24,6 +24,8 @@ struct GhRelease {
     published_at: Option<String>,
     #[serde(default)]
     html_url: Option<String>,
+    #[serde(default)]
+    draft: bool,
     #[serde(default)]
     assets: Vec<GhAsset>,
 }
@@ -93,8 +95,11 @@ fn old_tag(path: &PathBuf) -> Option<String> {
 }
 
 fn main() -> ExitCode {
-    let url = std::env::var("RELEASE_API_URL")
-        .unwrap_or_else(|_| "https://api.github.com/repos/labalal/Bulker/releases/latest".into());
+    // Use the releases list, not /releases/latest: GitHub's "latest" endpoint
+    // skips prereleases, and Bulker's current tags are beta prereleases.
+    let url = std::env::var("RELEASE_API_URL").unwrap_or_else(|_| {
+        "https://api.github.com/repos/labalal/Bulker/releases?per_page=10".into()
+    });
     let out = out_path();
 
     let mut req = ureq::get(&url).header("Accept", "application/vnd.github+json");
@@ -106,11 +111,16 @@ fn main() -> ExitCode {
 
     let rel: GhRelease = match req.call() {
         Ok(mut resp) => {
-            let parsed = resp
-                .body_mut()
-                .read_to_string()
-                .ok()
-                .and_then(|t| serde_json::from_str::<GhRelease>(&t).ok());
+            let body = resp.body_mut().read_to_string().ok();
+            let parsed = body.and_then(|t| {
+                if let Ok(list) = serde_json::from_str::<Vec<GhRelease>>(&t) {
+                    list.into_iter()
+                        .filter(|r| !r.draft && r.published_at.is_some())
+                        .max_by(|a, b| a.published_at.cmp(&b.published_at))
+                } else {
+                    serde_json::from_str::<GhRelease>(&t).ok()
+                }
+            });
             match parsed {
                 Some(r) => r,
                 None => {

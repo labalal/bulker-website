@@ -114,7 +114,7 @@
     <a href="https://github.com/labalal/aur-bulker">AUR</a>
     <a href="https://github.com/labalal/homebrew-bulker">Homebrew</a>
     <span class="release-pill" title="Latest Bulker release">
-      {release?.tag_name ?? 'v1.3.0-alpha'}{#if release?.published_at}<span class="release-date"> · {release.published_at.slice(0, 10)}</span>{/if}
+      {release?.tag_name ?? 'v1.3.0-beta.2'}{#if release?.published_at}<span class="release-date"> · {release.published_at.slice(0, 10)}</span>{/if}
     </span>
     <a class="release-cta" href={release?.html_url ?? 'https://github.com/labalal/Bulker/releases'}>Releases ↓</a>
   </nav>

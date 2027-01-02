@@ -1,38 +1,56 @@
 {
-  "tag_name": "v1.0.0",
-  "name": "v1.0.0",
-  "published_at": "2026-12-14T17:34:53Z",
-  "html_url": "https://github.com/labalal/Bulker/releases/tag/v1.0.0",
+  "tag_name": "v1.3.0-beta.2",
+  "name": "v1.3.0-beta.2",
+  "published_at": "2027-01-02T11:05:18Z",
+  "html_url": "https://github.com/labalal/Bulker/releases/tag/v1.3.0-beta.2",
   "assets": [
     {
       "name": "bulker-rs-linux-x86_64",
-      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.0.0/bulker-rs-linux-x86_64",
-      "size": 4760080,
-      "digest": "sha256:433c4dff703d67f6461ae5759094785c18c0e3aec920f34daf2113e5c045e1a7"
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.3.0-beta.2/bulker-rs-linux-x86_64",
+      "size": 1782856,
+      "digest": "sha256:958c9d0bd97f30ac602ca973d89901d5d291c66462990d634626cd685f6d5240"
     },
     {
       "name": "bulker-rs-linux-x86_64.sha256",
-      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.0.0/bulker-rs-linux-x86_64.sha256",
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.3.0-beta.2/bulker-rs-linux-x86_64.sha256",
       "size": 89,
-      "digest": "sha256:54d0dcbd8882a71a96010bb7c12d16c2f957981209f52fad010cf8a6a6a12777"
+      "digest": "sha256:1403dc7303dc2e4ac17d5e5e8ccc2a7cada1b4ae38cf5496b9b72f07a656ca01"
     },
     {
       "name": "bulker-rs-macos-arm64",
-      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.0.0/bulker-rs-macos-arm64",
-      "size": 3728224,
-      "digest": "sha256:583b7d11b8a1fc47e5e92c2a2b0d8ff18452771fb72c77ecbb092b3471c00bf6"
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.3.0-beta.2/bulker-rs-macos-arm64",
+      "size": 1451984,
+      "digest": "sha256:2381f51d5aa5e914583774c9f6f9b079ffd401539c0f2129ca8249bef70bfe15"
     },
     {
       "name": "bulker-rs-macos-arm64.sha256",
-      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.0.0/bulker-rs-macos-arm64.sha256",
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.3.0-beta.2/bulker-rs-macos-arm64.sha256",
       "size": 88,
-      "digest": "sha256:f88a84c1f05ad1ba1caff82f41fdd1831729460685327fd0e578cc01b4f1f441"
+      "digest": "sha256:bba9aca16e46074dfcd8ea35aeeb2a86fd4240b41b1651ee57d361c59ea0ada9"
+    },
+    {
+      "name": "bulker-rs-windows-x86_64.exe",
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.3.0-beta.2/bulker-rs-windows-x86_64.exe",
+      "size": 1498624,
+      "digest": "sha256:0becdd6693343e6c14441288411fb932dc373a07f1282a1c4c381741575b4551"
+    },
+    {
+      "name": "bulker-rs-windows-x86_64.exe.sha256",
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.3.0-beta.2/bulker-rs-windows-x86_64.exe.sha256",
+      "size": 95,
+      "digest": "sha256:40d4c9a754364cbf7a8b0921109c51bd5d44ce49a4255552eee2f3afd19a7480"
+    },
+    {
+      "name": "install.ps1",
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.3.0-beta.2/install.ps1",
+      "size": 2462,
+      "digest": "sha256:4c51efa34bf83fc308af45f21e25cc1a305cc22755b68641aea3b2c7de89b4b9"
     },
     {
       "name": "install.sh",
-      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.0.0/install.sh",
-      "size": 6129,
-      "digest": "sha256:f72a139d83b80d4884d5868c2956f1ae79d84b6370b9b8b3417eec1de7612aac"
+      "browser_download_url": "https://github.com/labalal/Bulker/releases/download/v1.3.0-beta.2/install.sh",
+      "size": 4048,
+      "digest": "sha256:056de486db80df1b7d516868e6e4b8d081640428696db01d49d698904a6cb28f"
     }
   ]
 }

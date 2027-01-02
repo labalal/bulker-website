@@ -3,7 +3,7 @@
 // top bar, left nav, right on-page rail) for every page. ArchWiki was
 // inspiration for restraint only — this is not a clone of that layout.
 //
-// Source of truth: labalal/Bulker branch dev (v1.3.0-alpha,
+// Source of truth: labalal/Bulker branch dev (v1.3.0-beta.2,
 // binary `bulker-rs`) and its docs/USER_GUIDE.md, ARCHITECTURE.md,
 // AUDIO_QUALITY.md, RELEASING.md. When the CLI changes, update both
 // the repo docs and this file in the same release.
@@ -144,7 +144,7 @@ export const PAGES: Page[] = [
         id: 'curl-unix',
         title: '2. Linux / macOS — curl installer',
         blocks: [
-          code('curl -fsSL https://raw.githubusercontent.com/labalal/Bulker/main/install.sh | sh\n\n# options:\n./install.sh --with-gamdl     # also install gamdl (Apple Music)\n./install.sh --system         # install to /usr/local/bin (needs sudo)\n./install.sh --no-deps        # skip yt-dlp/ffmpeg installation attempts\n./install.sh --version v1.3.0-alpha # pin a specific release tag'),
+          code('curl -fsSL https://raw.githubusercontent.com/labalal/Bulker/main/install.sh | sh\n\n# options:\n./install.sh --with-gamdl     # also install gamdl (Apple Music)\n./install.sh --system         # install to /usr/local/bin (needs sudo)\n./install.sh --no-deps        # skip yt-dlp/ffmpeg installation attempts\n./install.sh --version v1.3.0-beta.2 # pin a specific release tag'),
           p('The installer downloads the prebuilt binary for your OS/arch, verifies its SHA-256 checksum when a checksum tool is available, installs to `~/.local/bin/bulker-rs` (or `/usr/local/bin` with `--system`), and warns if that folder is not on your `PATH`. Add it if needed:'),
           code('export PATH="$HOME/.local/bin:$PATH"   # add to ~/.bashrc or ~/.zshrc to keep it'),
           p('It also tries to install the required runtime tools (`yt-dlp`, `ffmpeg`) with your system package manager. If that fails (unusual distro, no sudo), install them manually first, then re-run — `bulker-rs doctor` will tell you exactly what is missing.'),
@@ -154,7 +154,7 @@ export const PAGES: Page[] = [
         id: 'windows-install',
         title: '3. Windows — PowerShell installer',
         blocks: [
-          code('# in the cloned Bulker folder, in PowerShell:\npowershell -ExecutionPolicy Bypass -File .\\install.ps1\n\n# optional: pin a version\npowershell -ExecutionPolicy Bypass -File .\\install.ps1 -Version v1.3.0-alpha'),
+          code('# in the cloned Bulker folder, in PowerShell:\npowershell -ExecutionPolicy Bypass -File .\\install.ps1\n\n# optional: pin a version\npowershell -ExecutionPolicy Bypass -File .\\install.ps1 -Version v1.3.0-beta.2'),
           p('This downloads `bulker-rs-windows-x86_64.exe`, verifies SHA-256, installs to `%LOCALAPPDATA%\\Bulker\\bin`, adds that folder to your **user** `PATH` (open a new terminal afterwards), and runs `bulker-rs setup`.'),
           p('Runtime tools on Windows are easiest with winget:'),
           code('winget install yt-dlp.yt-dlp Gyan.FFmpeg\nwinget install aria2.aria2        # optional: faster downloads\nwinget install Google.PlatformTools  # optional: adb for phone push'),
@@ -177,7 +177,7 @@ export const PAGES: Page[] = [
         blocks: [
           code('# Once published on the AUR:\nyay -S bulker        # or: paru -S bulker\n\n# Works today, no AUR account needed (GitHub mirror):\ngit clone https://github.com/labalal/aur-bulker.git\ncd aur-bulker\nmakepkg -si'),
           p('Runtime dependencies (`ffmpeg`, `aria2`, `yt-dlp`, `android-tools` in the mirror PKGBUILD) are pulled automatically; `makedepends` is `cargo`. The package builds from the tagged source archive and installs `/usr/bin/bulker-rs` plus the README under `/usr/share/doc/bulker/`. Apple Music support additionally needs gamdl: `uv tool install "gamdl[widevine]"`.'),
-          p('Two copies of this PKGBUILD exist — `Bulker/packaging/aur/` and the `aur-bulker` repo (both `pkgver=1.3.0alpha` with `_tag="v1.3.0-alpha"`, checksum still `SKIP` pending the tag). They must stay synchronised; run `updpkgsums` and regenerate `.SRCINFO` after tagging. Full publishing steps and the `-flto` build workaround are on Packaging & the AUR.'),
+          p('Two copies of this PKGBUILD exist — `Bulker/packaging/aur/` and the `aur-bulker` repo (both `pkgver=1.3.0beta2` with `_tag="v1.3.0-beta.2"`, checksum still `SKIP` pending `updpkgsums`). They must stay synchronised; run `updpkgsums` and regenerate `.SRCINFO` after tagging. Full publishing steps and the `-flto` build workaround are on Packaging & the AUR.'),
         ],
       },
       {
@@ -199,7 +199,7 @@ export const PAGES: Page[] = [
             '**Update (source):** `git pull`, then rebuild (see Build from source).',
             '**Uninstall:** remove the binary (`rm ~/.local/bin/bulker-rs`, `brew uninstall bulker`, `yay -R bulker`, or `make uninstall`). Your downloads stay. To remove settings too, delete the config folder shown by `bulker-rs config path` — but first copy out anything you need; queue and config live there.',
           ),
-          warn('Binary name', 'The binary is named **`bulker-rs`** in current (v1.3.0-alpha / redesign) builds. Very old v1.0.0-era docs and assets used the same name in release files (`bulker-rs-linux-x86_64`); if a guide says just `bulker`, it usually means the same program. If `bulker-rs: command not found`, your `~/.local/bin` (or `%LOCALAPPDATA%\\Bulker\\bin`) is probably not on `PATH`.'),
+          warn('Binary name', 'The binary is named **`bulker-rs`** in current (v1.3.0-beta.2) builds. Very old v1.0.0-era docs and assets used the same name in release files (`bulker-rs-linux-x86_64`); if a guide says just `bulker`, it usually means the same program. If `bulker-rs: command not found`, your `~/.local/bin` (or `%LOCALAPPDATA%\\Bulker\\bin`) is probably not on `PATH`.'),
         ],
       },
     ],
@@ -286,7 +286,7 @@ export const PAGES: Page[] = [
     title: 'First run, setup & the menu',
     group: 'Getting started',
     intro:
-      'Running `bulker-rs` with no arguments opens the guided menu (and runs the setup walkthrough on first use). Every menu item and every setup question is listed here, with what the code actually does for each.',
+      'Running `bulker-rs` with no arguments opens the ratatui TUI. On first use it opens the Settings screen in setup mode (`Initial::Setup`); after you save (Esc/q) later runs open the menu directly. The line menu remains as a fallback when `BULKER_TUI=0`, `NO_COLOR` is set, or output is not a TTY.',
     sections: [
       {
         id: 'menu',
@@ -294,26 +294,29 @@ export const PAGES: Page[] = [
         blocks: [
           code('bulker-rs            # or explicitly: bulker-rs menu'),
           table(
-            ['Choice', 'What happens', 'Code path'],
+            ['Menu item', 'What happens in the TUI', 'Code path'],
             [
-              ['`1` Download music', 'Prompts "Paste URL(s), one per line. Empty line finishes", then downloads them at best source quality', '`read_urls()` → `run_music()` → `engine::download_all()`'],
-              ['`2` Queue downloads', 'Shows the queue, then accepts `a` (add URLs), `r` (run queue), `c` (clear) or Enter (back)', '`queue::run()` — `queue.txt` next to config'],
-              ['`3` Convert to FLAC', 'Asks for a file or folder, converts lossless M4A/ALAC inside it to FLAC (keeps originals)', '`audio::run_convert()`'],
-              ['`4` Wrapper-v2', 'Prints endpoint reachability, Apple session state, docker containers and compose file. Actions: `s` start, `x` stop, `l` logs, `a` relogin (Apple ID + 2FA JSON login), Enter back', '`wrapper::print_status()` / `wrapper::run()`'],
-              ['`5` Doctor', 'Checks tools, config, wrapper session (and optionally YouTube online)', '`setup::run_doctor(cfg, false)`'],
-              ['`6` Guided setup', 'Re-runs the full first-run walkthrough and saves config', '`setup::run_setup()`'],
-              ['`7` Theme', 'Cycles TUI palette: auto → apple (#FA2D48) → youtube (#FF0033) → auto, saved in config', '`tui::cycle_theme()`'],
-              ['`0` / `q` / empty', 'Quit', 'returns 0'],
-              ['anything else', 'Prints "`\'x\'` is not 0-7, try again" and re-shows the menu', '—'],
+              ['Download music', 'URLs on the left; Apple Music, YouTube Music and Phone (adb) cards on the right. `Tab` moves focus, `←/→` changes format or toggles auto push, `Enter` edits the phone folder, `p` pushes now, `Ctrl+S` starts.', '`app.rs` → `engine::download_all()` → optional `push::push_files()`'],
+              ['Queue', 'Queue list with `a` add URL, `d` remove, `c` clear, `r` run. Failed items stay queued for retry.', '`queue::run()` — `queue.txt` next to config'],
+              ['Convert', 'Type a file or folder; converts lossless ALAC/M4A inside to FLAC and keeps originals.', '`audio::run_convert()`'],
+              ['Wrapper-v2', 'Endpoint, Apple session state and actions: `s` start, `x` stop, `l` logs, `r` refresh, `a` Apple login.', '`wrapper::run()` / `app.rs`'],
+              ['Login', '`1` YouTube cookies (browser or `cookies.txt`) and `2` Apple Music login through wrapper-v2 (Apple ID, password, 6-digit 2FA code).', '`login.rs` + `wrapper.rs`'],
+              ['Providers & accounts', 'Connection checks, login shortcuts, 2FA code entry, Docker wrapper start/stop/restart/logs and folder write check.', '`app.rs` provider screen'],
+              ['Settings', 'Apple / YouTube / General tabs (`a` / `y` / `g`). General includes download dir, theme, aria2c, adb device, phone music dir and Push to phone (`auto_push`). Saves to `config.toml` immediately.', '`setup::set_config()` + `Config::save()`'],
+              ['Doctor', 'Checks tools, config and auth (optional online test with `--online`).', '`setup::run_doctor()`'],
+              ['Setup', 'Reopens the Settings screen in first-run setup mode (General tab). Saved on Esc/q.', '`app.rs` onboarding'],
+              ['Theme', 'Cycles the TUI palette: auto → apple → youtube → auto, saved in config.', '`tui::theme_from_config()`'],
+              ['Quit', 'Leaves Bulker (`q` or `Ctrl+C`).', 'returns 0'],
             ],
           ),
-          p('First run: if no `config.toml` exists yet, the walkthrough runs before the menu appears. Inside `music`, if no config exists you are asked "First run: set up Bulker now? [Y/n]" first.'),
+          p('First run: with no `config.toml`, the TUI opens the setup screen and saves settings when you press Esc or q. Later sessions open the menu directly. `Esc` goes back on other screens; `?` opens help; `q` quits from the menu. The line menu fallback still uses numbered choices 0–8.')
         ],
       },
       {
         id: 'setup-steps',
-        title: '2. The setup walkthrough (setup.rs: run_setup)',
+        title: '2. Setup: TUI first-run screen & line walkthrough (setup.rs: run_setup)',
         blocks: [
+          p('On first run the TUI Settings screen opens in setup mode (General tab). Use `Tab` to switch tabs, `↑/↓` to pick a field, `←/→` to toggle/cycle, `Enter` to edit text, and `Esc` / `q` to save and open the menu. Config saves only when you finish; later runs skip setup.'),
           list(
             '**Detected tools** — prints `yt-dlp`, `ffmpeg`, `ffprobe`, `aria2c`, `gamdl`, `docker`, `adb` with PASS/WARN marks and whether each is required or optional.',
             '**Browser choice** — "Which browser are you signed in to YouTube Music with?" Pick from the list (Firefox, Chrome, Edge, Brave, Chromium, Vivaldi, Opera, Safari…), type a name or `name:profile` (e.g. `chrome:Default`), or `0` for "None / cookies.txt later". This only stores the browser *name* in config — yt-dlp reads the cookies itself later.',
@@ -430,7 +433,7 @@ export const PAGES: Page[] = [
           ),
           h3('`push` — adb phone push (push.rs)'),
           code('bulker-rs push --dry-run                 # list what would be pushed\nbulker-rs push                             # download_dir → phone Music\nbulker-rs push ~/MusicDownloads --device SERIAL --dest /storage/emulated/0/Music'),
-          p('Options: positional `DIR` (default `download_dir`), `--device/-s SERIAL` (falls back to `adb_device`; with several devices connected you must pass one), `--dest DIR` (default `phone_music_dir`, `/storage/emulated/0/Music`), `--dry-run`. Relative folder structure is preserved on the phone; `adb push --sync` is tried first with a plain-push fallback.'),
+          p('Options: positional `DIR` (default `download_dir`), `--device/-s SERIAL` (falls back to `adb_device`; with several devices connected you must pass one), `--dest DIR` (default `phone_music_dir`, `/storage/emulated/0/Music`), `--dry-run`. Relative folder structure is preserved on the phone. Transfer batches files per target folder with `adb push --sync` (skips unchanged files) and falls back to one push per file on older adb. In the TUI Download screen, the Phone (adb) card sets `auto_push` (`←/→`), edits `phone_music_dir` (`Enter`) and pushes now (`p`).'),
         ],
       },
       {
@@ -514,10 +517,11 @@ export const PAGES: Page[] = [
               ['`queue_attempts`', '`3`', 'Queue retries per item before stopping'],
               ['`queue_pause_secs`', '`30`', 'Wait before each queue retry'],
               ['`adb_device`', 'auto', 'Android serial for `push`'],
-              ['`phone_music_dir`', '`/storage/emulated/0/Music`', 'Phone target folder'],
+              ['`phone_music_dir`', '`/storage/emulated/0/Music`', 'Custom music folder on the phone'],
+              ['`auto_push`', '`false`', 'Push new downloads to the phone after a download finishes (TUI Download screen)'],
             ],
           ),
-          note('Booleans & validation', '`apple_to_flac` and `use_aria2c` accept `1`, `true`, `yes`, `on` (anything else = false). `aria2c_connections` is clamped to 1–32. Unknown keys/values are rejected with exit 2 and nothing is saved. Empty `browser`/`youtube_cookies_file`/`ytdlp_plugin_dir`/`wrapper_dir`/`adb_device` clears the setting.'),
+          note('Booleans & validation', '`apple_to_flac`, `auto_push` and `use_aria2c` accept `1`, `true`, `yes`, `on` (anything else = false). `aria2c_connections` is clamped to 1–32. Unknown keys/values are rejected with exit 2 and nothing is saved. Empty `browser`/`youtube_cookies_file`/`ytdlp_plugin_dir`/`wrapper_dir`/`adb_device` clears the setting.'),
         ],
       },
       {
@@ -719,8 +723,9 @@ export const PAGES: Page[] = [
             'Install adb: Linux `android-tools`, macOS `brew install android-platform-tools`, Windows `winget install Google.PlatformTools`.',
             'Preview: `bulker-rs push --dry-run`. Push: `bulker-rs push` (defaults to `download_dir` → `/storage/emulated/0/Music`).',
             'Multiple devices: pass `--device SERIAL` (from `adb devices`) or `bulker-rs config set adb_device SERIAL`.',
+            'Auto push: on the TUI Download screen, Tab to **Phone (adb)**, use `←/→` to turn auto push on/off, `Enter` to edit the custom phone folder, and `p` to push all audio now. New downloads transfer automatically when auto push is on.',
           ),
-          code('bulker-rs push --dry-run\nbulker-rs push ~/MusicDownloads --device <serial> --dest /storage/emulated/0/Music\nbulker-rs config set phone_music_dir /storage/emulated/0/Music'),
+          code('bulker-rs push --dry-run\nbulker-rs push ~/MusicDownloads --device <serial> --dest /storage/emulated/0/Music\nbulker-rs config set phone_music_dir /storage/emulated/0/Music\nbulker-rs config set auto_push true\n# TUI Download screen: Phone (adb) card -> auto push on, Enter edits folder, p pushes now'),
         ],
       },
       {
@@ -843,11 +848,11 @@ export const PAGES: Page[] = [
           table(
             ['Feature', 'Legacy app (≤ v1.0.0) / old wiki', 'Current redesign CLI'],
             [
-              ['Interactive menu', 'TUI', 'ANSI color menu 0–7 with Apple/YouTube palettes and theme toggle (`tui.rs`)'],
+              ['Interactive menu', 'TUI', 'Ratatui TUI (`app.rs`, `tui.rs`) with Apple/YouTube/Gruvbox palettes, onboarding, provider/login screens and line-menu fallback'],
               ['Downloads (Apple/YouTube)', 'Yes', 'Yes — `music`/`download` with `--format/--apple-codec/--apple-priority/--to-flac/--aria2c/--dir`'],
               ['Persistent queue', 'Yes', 'Yes — `queue add/list/remove/clear/run` with pause/retry'],
               ['Lossless → FLAC', '`--to-flac` on downloads', 'Yes — plus standalone `convert` (lossless only)'],
-              ['Phone push (adb)', 'Yes', 'Yes — `push`'],
+              ['Phone push (adb)', 'Yes', 'Yes — `push` + TUI Phone (adb) card with `auto_push`, custom `phone_music_dir`, batched `adb push --sync`'],
               ['wrapper-v2 control', 'Partial', 'Yes — `wrapper status/start/stop/logs/restart/auth` with JSON 2FA login and relogin'],
               ['Config', 'Env vars + files', 'Yes — `config show/path/set`, full validation'],
               ['`tag` (Cover Flow tagging/ranking)', 'Yes', '**Removed** — do not use old `bulker tag` guides'],
@@ -880,8 +885,8 @@ export const PAGES: Page[] = [
           table(
             ['Copy', 'Location', 'Current state'],
             [
-              ['In-repo source', '`Bulker/packaging/aur/PKGBUILD` (+ `.SRCINFO`)', '`pkgver=1.3.0alpha`, `_tag="v1.3.0-alpha"`, `sha256sums=(\'SKIP\')` — run `updpkgsums` after tagging'],
-              ['Standalone repo', '`labalal/aur-bulker` (`PKGBUILD` + `.SRCINFO` + README)', 'Same `pkgver=1.3.0alpha` / `_tag="v1.3.0-alpha"` with `SKIP` until the tag exists — keep in sync with `packaging/aur`'],
+              ['In-repo source', '`Bulker/packaging/aur/PKGBUILD` (+ `.SRCINFO`)', '`pkgver=1.3.0beta2`, `_tag="v1.3.0-beta.2"`, `sha256sums=(\'SKIP\')` — run `updpkgsums` after tagging'],
+              ['Standalone repo', '`labalal/aur-bulker` (`PKGBUILD` + `.SRCINFO` + README)', 'Same `pkgver=1.3.0beta2` / `_tag="v1.3.0-beta.2"` with `SKIP` until the tag exists — keep in sync with `packaging/aur`'],
               ['Publish target', '`aur.archlinux.org/bulker`', 'Name checked free on 2026-12-30 (`resultcount: 0`). First push creates the package (needs AUR account + SSH key; registration was paused with HTTP 503 at last check)'],
             ],
           ),
@@ -892,7 +897,7 @@ export const PAGES: Page[] = [
         id: 'aur-publish',
         title: '2. Publish / update steps (maintainer)',
         blocks: [
-          code('# per release (in BOTH copies): bump pkgver, refresh checksum\ncd packaging/aur            # and/or the aur-bulker clone\nupdpkgsums                  # replaces SKIP with the tarball sha256\nmakepkg --printsrcinfo > .SRCINFO\n\n# first publish to the AUR (name is free):\ngit clone ssh://aur@aur.archlinux.org/bulker.git\ncp PKGBUILD .SRCINFO bulker/\ncd bulker && git add PKGBUILD .SRCINFO\ngit commit -m "Initial import: bulker 1.3.0alpha"\ngit push origin master\n\n# GitHub mirror (canonical packaging source):\n#   git push to labalal/aur-bulker, and:\ngit remote add aur ssh://aur@aur.archlinux.org/bulker.git\ngit push aur HEAD:master'),
+          code('# per release (in BOTH copies): bump pkgver, refresh checksum\ncd packaging/aur            # and/or the aur-bulker clone\nupdpkgsums                  # replaces SKIP with the tarball sha256\nmakepkg --printsrcinfo > .SRCINFO\n\n# first publish to the AUR (name is free):\ngit clone ssh://aur@aur.archlinux.org/bulker.git\ncp PKGBUILD .SRCINFO bulker/\ncd bulker && git add PKGBUILD .SRCINFO\ngit commit -m "Initial import: bulker 1.3.0beta2"\ngit push origin master\n\n# GitHub mirror (canonical packaging source):\n#   git push to labalal/aur-bulker, and:\ngit remote add aur ssh://aur@aur.archlinux.org/bulker.git\ngit push aur HEAD:master'),
           code('# users (Arch-based):\ngit clone https://github.com/labalal/aur-bulker.git && cd aur-bulker && makepkg -si\n# or, once published:  yay -S bulker   /   paru -S bulker'),
           p('SSH keys for AUR/GitHub are covered on Credentials, cookies & keyring §4.'),
         ],
@@ -912,12 +917,12 @@ export const PAGES: Page[] = [
             ['System', 'Source of truth', 'Release-time task'],
             [
               ['Homebrew', '`packaging/homebrew/bulker.rb`; tap `labalal/homebrew-bulker`', 'All versions at `1.3.0-alpha`; replace `UPDATE_WITH_*_SHA256` placeholders after tagging; `brew style --fix`, `brew install --build-from-source`'],
-              ['Alpine', '`packaging/alpine/APKBUILD` (`pkgname=bulker-rs`)', '`pkgver=1.3.0_alpha`, `_tag="v1.3.0-alpha"`; run `abuild checksum` after tagging (fills `sha512sums`), then `abuild -r`'],
+              ['Alpine', '`packaging/alpine/APKBUILD` (`pkgname=bulker-rs`)', '`pkgver=1.3.0_beta2`, `_tag="v1.3.0-beta.2"`; run `abuild checksum` after tagging (fills `sha512sums`), then `abuild -r`'],
               ['Nix', '`flake.nix` (`version = "1.3.0-alpha"`)', 'Bump `version`; `nix flake check && nix build .#default` (nix not installed on this machine)'],
               ['Debian/.deb', '`[package.metadata.deb]` in `rust/Cargo.toml` (name `bulker`, depends `ffmpeg, yt-dlp`)', '`cargo deb` — metadata present; confirm a `.deb` asset is actually published before advertising it'],
             ],
           ),
-          p('Release checklist (full version in `docs/RELEASING.md`): merge `dev` → `main`; bump version in `rust/Cargo.toml`, `flake.nix`, both PKGBUILD copies, `install.sh`/`install.ps1` defaults and the Homebrew formula; tag `vX.Y.Z`; wait for the release workflow (Linux/Windows/macOS binaries + checksums + installers); then update `updpkgsums`/`.SRCINFO`, Homebrew hashes and this wiki if the CLI changed. This website needs **no** per-release edit — its Rust sync tool picks up the new release automatically.'),
+          p('Release checklist (full version in `docs/RELEASING.md`): merge `dev` → `main`; bump version in `rust/Cargo.toml`, `flake.nix`, both PKGBUILD copies, `install.sh`/`install.ps1` defaults and the Homebrew formula; tag `vX.Y.Z`; wait for the release workflow (Linux/Windows/macOS binaries + checksums + installers); then update `updpkgsums`/`.SRCINFO`, Homebrew hashes and this wiki if the CLI changed. The release pill/download links update automatically from the Rust sync tool, but update `content.ts` and `versions.ts` when features or config keys change, then push `main` to redeploy.'),
         ],
       },
     ],
@@ -985,8 +990,8 @@ export const PAGES: Page[] = [
         blocks: [
           h3('Deploy to GitHub Pages (one-time setup, then automatic)'),
           list(
-            '**One-time:** push this repo (`labalal/bulker-website`) to GitHub, then open **Settings → Pages → Build and deployment → Source: GitHub Actions**. Do not choose “Deploy from a branch” — the `deploy-pages` workflow builds and publishes the artifact itself.',
-            '**Every deploy:** push to `main` (or run the workflow manually: Actions → “Deploy to GitHub Pages” → Run workflow). The workflow refreshes `public/release.json` with the Rust sync tool, runs `npm ci && npm run build`, uploads `dist/`, and publishes it to <https://labalal.github.io/bulker-website/>. Live in about a minute.',
+            '**Setup (already configured for this repo):** open `labalal/bulker-website` → **Settings → Pages → Build and deployment → Source: GitHub Actions**. Do not choose “Deploy from a branch” — the `deploy-pages` workflow builds and publishes the artifact itself.',
+            '**Every deploy (steps):** (1) edit `src/lib/content.ts` / `src/lib/versions.ts`, (2) run `npm run build` locally to check, (3) commit and push to `main`, (4) open Actions → “Deploy to GitHub Pages” and wait for green, (5) open <https://labalal.github.io/bulker-website/> and check the version pill and pages. You can also run the workflow manually: Actions → “Deploy to GitHub Pages” → Run workflow. The workflow refreshes `public/release.json` with the Rust sync tool, runs `npm ci && npm run build`, uploads `dist/`, and publishes it. Live in about a minute.',
             '**Verify:** open the Pages URL, check the version pill in the top bar matches the latest Bulker release, and click through a few pages (hash routes like `#/commands` need no server config). If you see a 404, Pages source is probably still set to “branch” — switch it to **GitHub Actions** and re-run.',
             '**Local preview:** `npm run dev` (hot reload) or `npm run build && npm run preview`.',
             '**Custom domain (optional, later):** add a `CNAME` file with your domain to `public/` and configure DNS + Settings → Pages → Custom domain. No domain is assumed today; the `labalal.github.io` URL works as-is.',
@@ -1006,7 +1011,7 @@ export const PAGES: Page[] = [
           ),
           code('# cut a new wiki version (when Bulker releases vX.Y.Z):\n# 1) sync already happened: check the pill / public/release.json shows vX.Y.Z\n# 2) update src/lib/content.ts (CLI changes) + add entry to src/lib/versions.ts,\n#    bump DOCS_VERSION to vX.Y.Z, move old entry status released->previous\nnpm run build && npm run dev   # verify pages + #/changelog rendering\n# 3) ship it\ngit add -A && git commit -m "wiki: document Bulker vX.Y.Z"\ngit tag wiki-vX.Y.Z && git push origin main wiki-vX.Y.Z\n# → Pages redeploys from main; tag freezes this exact wiki state forever'),
           note('Why tags, not a branch per version', 'A branch per version would need CI that assembles `/`, `/v1.0/`, `/v1.3/`… into one Pages artifact — fragile and easy to break the live site. Tags give the same history (`git show wiki-v1.0.0:src/lib/content.ts`) with zero deploy risk, and the registry keeps every version\'s changelog visible on the one live site. If a full old-version site is ever needed again, build from its tag (`npm ci && npm run build`) and deploy that `dist/` anywhere.'),
-          warn('Don\'t fake releases', 'v1.3.0-alpha is documented as *alpha* (untagged on `dev`) until Bulker actually tags it — the registry says so explicitly. Never mark a version “released” in `versions.ts` before its Bulker tag exists.'),
+          warn('Don\'t fake releases', 'The registry lists only real tags as released/beta. The old untagged alpha is kept as a historical snapshot; the current beta is v1.3.0-beta.2 (tagged 2027-01-02). Never mark a version released in `versions.ts` before its Bulker tag exists.'),
         ],
       },
     ],
@@ -1018,13 +1023,13 @@ export const PAGES: Page[] = [
     title: 'Changelog by version',
     group: 'Project',
     intro:
-      'One section per Bulker version, newest first — from the v0.1.0 pre-alpha tags to the current v1.3.0-alpha redesign. Generated from the version registry (`src/lib/versions.ts`); the synced latest-release version is shown in the sidebar. Full command/config reference pages always describe the version noted there (currently v1.3.0-alpha, not yet tagged; latest public release is v1.0.0).',
+      'One section per Bulker version, newest first — from the v0.1.0 pre-alpha tags to the current v1.3.0-beta.2. Generated from the version registry (`src/lib/versions.ts`); the synced latest-release version is shown in the sidebar. Full command/config reference pages describe the current beta (v1.3.0-beta.2); v1.0.0 remains the latest stable release.',
     sections: [
       {
         id: 'how-versioning-works',
         title: 'How wiki versioning works',
         blocks: [
-          p('The wiki\'s pages document **one Bulker version at a time** (`DOCS_VERSION` in `src/lib/versions.ts`, currently v1.3.0-alpha). Older versions keep their own changelog section here instead of stale full pages. When Bulker releases vX.Y.Z, the daily Rust sync updates `release.json` automatically (header pill + downloads), and the maintainer adds a new registry entry + updates the reference pages, then tags this repo `wiki-vX.Y.Z`. Deploy and branching steps are on the Development page (§5).'),
+          p('The wiki\'s pages document **one Bulker version at a time** (`DOCS_VERSION` in `src/lib/versions.ts`, currently v1.3.0-beta.2). Older versions keep their own changelog section here instead of stale full pages. When Bulker releases vX.Y.Z, the daily Rust sync updates `release.json` automatically (header pill + downloads), and the maintainer adds a new registry entry + updates the reference pages, then tags this repo `wiki-vX.Y.Z`. Deploy and branching steps are on the Development page (§5).'),
         ],
       },
     ],
